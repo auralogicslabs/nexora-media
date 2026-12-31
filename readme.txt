@@ -1,18 +1,18 @@
-=== Nexora Media – Image Optimization ===
+=== Nexora Media – WebP Converter & Image Optimizer ===
 Contributors: auralogics
-Tags: webp, image optimization, lazy load, performance, media
+Tags: webp, image optimizer, lazy load, performance, media
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress image optimization with WebP variants, a safe background queue, adaptive frontend delivery, and a queue health system that explains itself.
+Free WebP converter that runs on your own server. No quotas or API key, keeps your originals and leaves page builders alone.
 
 == Description ==
 
-**Nexora Media is the intelligent image optimization plugin for WordPress.** It generates WebP variants of every image you upload, swaps them in automatically for public visitors, and keeps your editors and page builders untouched.
+**Smaller images, faster pages, and no monthly image quota.** Nexora Media creates WebP versions of your images on your own server and serves them to visitors. No account, no API key, no credits to buy, and your images are never uploaded anywhere.
 
 **Safe by default.** Logged-in editors, Elementor previews, Divi builder, Bricks, Oxygen, customizer, and any builder preview frame always see the original image. Nothing breaks while you build.
 
@@ -37,6 +37,7 @@ Nexora Media is conservative on purpose. It:
 = Features =
 
 * **WebP generation** — Imagick preferred, GD fallback
+* **No quotas, no API key** — every image is processed on your own server
 * **Background optimization queue** with safe batching and worker locking
 * **Adaptive frontend delivery** that swaps WordPress image URLs to WebP for public visitors
 * **Responsive image variants** (320, 640, 960, 1600 by default, configurable)
@@ -91,7 +92,7 @@ No. Nexora Media detects every major builder's preview frame and never rewrites 
 
 = What happens to my existing images? =
 
-Nothing is changed about the original. Nexora Media generates a `.webp` sidecar next to each original (e.g. `photo.jpg` stays where it is, and a new `photo.webp` is added). If you ever uninstall the plugin, your originals remain untouched.
+Nothing is changed about the original. Nexora Media generates a `.webp` sidecar next to each original (e.g. `photo.jpg` stays where it is, and a new `photo.jpg.webp` is added). If you ever uninstall the plugin, your originals remain untouched.
 
 = Does it work with CDNs? =
 
@@ -124,7 +125,7 @@ Deactivate and delete the plugin from the Plugins screen. Nexora Media removes a
 
 == Source code & development ==
 
-Nexora Media is fully open. The admin interface is a React + TypeScript application; the human-readable source lives in the `frontend/` directory that ships inside the plugin, and it is compiled with Vite to `assets/dist/nexora-media.js`. Nothing is obfuscated or minified beyond a standard production build.
+Nexora Media is open source. The admin interface is a React + TypeScript application, compiled with Vite to `assets/dist/`. Its human-readable source is published in the `frontend/` directory of the public repository below. Nothing is obfuscated.
 
 The complete, unminified source — including the React/TypeScript admin UI and build instructions — is publicly available at:
 
@@ -138,6 +139,15 @@ To reproduce the compiled bundle from source (see BUILD.md in the repository for
 This runs Vite (`vite.config.ts`) over the `frontend/` sources and writes the bundle to `assets/dist/`. Node.js 18+ and npm 9+ are required. The plugin runs entirely from the built output at runtime; `node_modules/` is a development dependency only and is not shipped.
 
 == Changelog ==
+
+= 1.0.1 =
+* AVIF files can be generated, but delivery to visitors currently uses WebP.
+* Fixed: images sharing a name (photo.jpg and photo.png) shared one WebP file, so the wrong picture could be shown.
+* Fixed: palette PNGs and GIFs could produce empty WebP files.
+* Fixed: animated GIFs are now left as they are.
+* Fixed: deleting or erasing could remove a WebP you had uploaded yourself.
+* Tested with WordPress 7.2.
+* Clearer plugin name and description.
 
 = 1.0.0 =
 First public release of Nexora Media.
@@ -155,6 +165,9 @@ First public release of Nexora Media.
 * Proper uninstall.php cleans up options, transients, scheduled events, and user meta on deletion (generated .webp variants are preserved on purpose).
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes a case where the wrong image could be shown, and empty WebP files. Recommended for everyone.
 
 = 1.0.0 =
 First public release. Run "Optimize all images" after activation to process your existing library, or let new uploads queue automatically.

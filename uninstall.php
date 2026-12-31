@@ -70,6 +70,10 @@ $wpdb->query(
 	 WHERE option_name LIKE 'nxm\_%' AND option_name NOT LIKE 'nxmedia\_%'"
 );
 
+// Anything added since the list above.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-shot uninstall cleanup.
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'nxmedia\_%'" );
+
 // ─── Transients ────────────────────────────────────────────
 delete_transient( 'nxmedia_queue_lock' );
 delete_transient( 'nxmedia_queue_current' );

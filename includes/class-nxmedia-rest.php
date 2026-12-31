@@ -661,13 +661,13 @@ class NXMEDIA_REST {
 			// Main sidecar (image.webp / image.avif). NEVER treat the original
 			// upload itself as a variant — if the user uploaded a .webp, its own
 			// path equals this and must not be deleted.
-			$main = $dir . DIRECTORY_SEPARATOR . $name . '.' . $ext;
-			if ( is_file( $main ) && wp_normalize_path( $main ) !== $real_src ) {
+			$main = NXMEDIA_Image_Processor::find_variant( $source_path, $ext );
+			if ( $main && wp_normalize_path( $main ) !== $real_src ) {
 				$found[] = $main;
 			}
 			// Responsive variants (image-nxm-320w.webp, …). The '-nxm-' marker is
 			// unique to Nexora, so this never matches WordPress's own subsizes.
-			foreach ( (array) glob( $dir . DIRECTORY_SEPARATOR . $name . '-nxm-*w.' . $ext ) as $variant ) {
+			foreach ( (array) glob( $dir . DIRECTORY_SEPARATOR . $name . '-nxm-*w.*' . $ext ) as $variant ) {
 				if ( is_file( $variant ) && wp_normalize_path( $variant ) !== $real_src ) {
 					$found[] = $variant;
 				}

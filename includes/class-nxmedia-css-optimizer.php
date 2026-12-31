@@ -285,7 +285,7 @@ class NXMEDIA_CSS_Optimizer {
             return null;
         }
 
-        $variant = preg_replace( '/\.(jpe?g|png|gif|webp)$/i', '.webp', strtok( $path, '?' ) );
+        $variant = NXMEDIA_Image_Processor::find_variant( strtok( $path, '?' ), 'webp' );
         if ( ! $variant || ! file_exists( $variant ) || filesize( $variant ) > filesize( $path ) ) {
             return null;
         }

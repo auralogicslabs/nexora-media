@@ -10,10 +10,10 @@
  * @license           GPL-2.0-or-later
  * @link              https://auralogicslabs.com
  *
- * Plugin Name:       Nexora Media – Image Optimization
+ * Plugin Name:       Nexora Media – WebP Converter & Image Optimizer
  * Plugin URI:        https://auralogicslabs.com/products/nexora-media
- * Description:       Safe image optimization for WordPress — WebP variants, background queue, adaptive delivery, and Nexora Engine SSG bridge.
- * Version:           1.0.0
+ * Description:       Free WebP converter and image optimizer that runs on your own server. No quotas, no API key, originals kept.
+ * Version:           1.0.1
  * Author:            Auralogics Labs
  * Author URI:        https://auralogicslabs.com
  * License:           GPL-2.0-or-later
@@ -21,7 +21,7 @@
  * Text Domain:       nexora-media
  * Domain Path:       /languages
  * Requires at least: 6.0
- * Tested up to:      7.0
+ * Tested up to:      7.2
  * Requires PHP:      7.4
  */
 
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Global Constants
 if ( ! defined( 'NXMEDIA_VERSION' ) ) {
-    define( 'NXMEDIA_VERSION', '1.0.0' );
+    define( 'NXMEDIA_VERSION', '1.0.1' );
 }
 if ( ! defined( 'NXMEDIA_FILE' ) ) {
     define( 'NXMEDIA_FILE', __FILE__ );

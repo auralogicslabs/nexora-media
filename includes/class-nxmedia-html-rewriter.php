@@ -291,12 +291,12 @@ class NXMEDIA_Html_Rewriter {
             if ( isset( $url_parts['extension'] ) ) {
                 $new_url = $this->get_variant_url_for_image_url( $url, $format );
                 if ( ! $new_url ) {
-                    $new_url = $this->replace_url_extension( $url, $format );
+                    $new_url = $this->sidecar_url( $url, $format ) ?? $url;
                 }
                 
                 // CRITICAL FIX: Verify the file actually exists on disk before rewriting the HTML.
                 $local_path = $this->get_local_path( $new_url );
-                if ( ! $local_path || ! file_exists( $local_path ) ) {
+                if ( $new_url === $url || ! $local_path || ! file_exists( $local_path ) ) {
                     continue; // Skip this specific variant if it hasn't been generated yet
                 }
 
@@ -309,24 +309,11 @@ class NXMEDIA_Html_Rewriter {
         return implode( ', ', $new_sources );
     }
 
-    private function replace_url_extension( string $url, string $format ): string {
-        $parts = wp_parse_url( $url );
-        $path  = $parts['path'] ?? $url;
-        $path  = preg_replace( '/\.(jpe?g|png|gif|webp)(\?.*)?$/i', '.' . $format, $path );
+    private function sidecar_url( string $url, string $format ): ?string {
+        $path    = $this->get_local_path( strtok( $url, '?' ) );
+        $variant = $path ? NXMEDIA_Image_Processor::find_variant( $path, $format ) : null;
 
-        if ( isset( $parts['scheme'], $parts['host'] ) ) {
-            $rebuilt = $parts['scheme'] . '://' . $parts['host'];
-            if ( isset( $parts['port'] ) ) {
-                $rebuilt .= ':' . $parts['port'];
-            }
-            $rebuilt .= $path;
-            if ( isset( $parts['query'] ) ) {
-                $rebuilt .= '?' . $parts['query'];
-            }
-            return $rebuilt;
-        }
-
-        return $path;
+        return $variant ? $this->path_to_url( $variant ) : null;
     }
 
     private function get_variant_url_for_image_url( string $url, string $format ): ?string {
@@ -344,8 +331,8 @@ class NXMEDIA_Html_Rewriter {
             }
         }
 
-        $candidate = $this->replace_url_extension( $url, $format );
-        $path      = $this->get_local_path( $candidate );
+        $candidate = $this->sidecar_url( $url, $format );
+        $path      = $candidate ? $this->get_local_path( $candidate ) : null;
 
         return ( $path && file_exists( $path ) && $this->variant_is_useful( $url, $path ) ) ? $candidate : null;
     }

@@ -527,7 +527,7 @@ class NXMEDIA_Queue {
         $paths = $this->collect_variant_paths( $variants );
 
         foreach ( array_unique( $paths ) as $path ) {
-            if ( is_string( $path ) && file_exists( $path ) && strpos( wp_normalize_path( $path ), wp_normalize_path( wp_upload_dir()['basedir'] ) ) === 0 ) {
+            if ( is_string( $path ) && file_exists( $path ) && strpos( wp_normalize_path( $path ), wp_normalize_path( wp_upload_dir()['basedir'] ) ) === 0 && ! NXMEDIA_Image_Processor::is_uploaded_file( $path ) ) {
                 wp_delete_file( $path );
             }
         }

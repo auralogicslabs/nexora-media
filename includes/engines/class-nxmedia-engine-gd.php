@@ -38,8 +38,15 @@ class NXMEDIA_Engine_GD implements NXMEDIA_Engine {
             return false;
         }
 
+        // WebP and AVIF need true colour; palette PNG and GIF keep transparency.
+        if ( ! imageistruecolor( $image ) ) {
+            imagepalettetotruecolor( $image );
+        }
+        imagealphablending( $image, false );
+        imagesavealpha( $image, true );
+
         $success = $this->save_image( $image, $target_path, $format, $quality );
-        imagedestroy( $image );
+        self::free( $image );
         
         return $success;
     }
@@ -85,10 +92,17 @@ class NXMEDIA_Engine_GD implements NXMEDIA_Engine {
         
         $success = $this->save_image( $new_image, $target_path, $ext, 82 );
         
-        imagedestroy( $image );
-        imagedestroy( $new_image );
+        self::free( $image );
+        self::free( $new_image );
         
         return $success;
+    }
+
+    /** imagedestroy() only matters before PHP 8, and is deprecated from 8.5. */
+    private static function free( $image ): void {
+        if ( PHP_VERSION_ID < 80000 ) {
+            imagedestroy( $image );
+        }
     }
 
     private function load_image( string $path ) {

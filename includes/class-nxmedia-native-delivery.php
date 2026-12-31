@@ -286,8 +286,8 @@ class NXMEDIA_Native_Delivery {
             return null;
         }
 
-        $webp_path = preg_replace( '/\.(jpe?g|png|gif)$/i', '.webp', $path );
-        if ( ! $webp_path || ! file_exists( $webp_path ) ) {
+        $webp_path = NXMEDIA_Image_Processor::find_variant( $path, 'webp' );
+        if ( ! $webp_path ) {
             return null;
         }
 

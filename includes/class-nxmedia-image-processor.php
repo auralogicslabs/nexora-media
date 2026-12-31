@@ -63,9 +63,14 @@ class NXMEDIA_Image_Processor {
             return null;
         }
 
-        $dir  = dirname( $source_path );
-        $name = pathinfo( $source_path, PATHINFO_FILENAME );
-        $target_path = $dir . DIRECTORY_SEPARATOR . $name . '.' . strtolower( $format );
+        // Animated GIFs would be flattened to their first frame, so keep them.
+        if ( self::is_animated_gif( $source_path ) ) {
+            return null;
+        }
+
+        // The full source name is kept (photo.jpg.webp), so photo.jpg and
+        // photo.png never share a variant and no upload is ever overwritten.
+        $target_path = $source_path . '.' . strtolower( $format );
 
         if ( file_exists( $target_path ) && filesize( $target_path ) > 0 ) {
             return $target_path; // Already converted
@@ -86,7 +91,75 @@ class NXMEDIA_Image_Processor {
             wp_delete_file( $tmp_path );
         }
 
+        // A failed encode can leave an empty file behind.
+        if ( file_exists( $target_path ) && 0 === filesize( $target_path ) ) {
+            wp_delete_file( $target_path );
+        }
+
         return file_exists( $target_path ) ? $target_path : null;
+    }
+
+    /**
+     * Path of the existing variant for a source image, or null.
+     *
+     * Falls back to the 1.0.0 naming (photo.webp) only when that file cannot
+     * belong to anything else: no sibling source with the same name, and not an
+     * image the user uploaded.
+     */
+    public static function find_variant( string $source_path, string $format ): ?string {
+        $variant = $source_path . '.' . $format;
+        if ( is_file( $variant ) && filesize( $variant ) > 0 ) {
+            return $variant;
+        }
+
+        $stem   = preg_replace( '/\.[A-Za-z0-9]+$/', '', $source_path );
+        $legacy = $stem . '.' . $format;
+        if ( $legacy === $source_path || ! is_file( $legacy ) || 0 === filesize( $legacy ) ) {
+            return null;
+        }
+
+        $siblings = 0;
+        foreach ( [ 'jpg', 'jpeg', 'png', 'gif', 'JPG', 'JPEG', 'PNG', 'GIF' ] as $ext ) {
+            if ( is_file( $stem . '.' . $ext ) ) {
+                $siblings++;
+                if ( strtolower( $ext ) !== strtolower( pathinfo( $source_path, PATHINFO_EXTENSION ) ) ) {
+                    return null;
+                }
+            }
+        }
+
+        return ( $siblings && ! self::is_uploaded_file( $legacy ) ) ? $legacy : null;
+    }
+
+    /** True when a file in uploads is itself a Media Library item. */
+    public static function is_uploaded_file( string $path ): bool {
+        static $cache = [];
+        if ( isset( $cache[ $path ] ) ) {
+            return $cache[ $path ];
+        }
+
+        $base = wp_normalize_path( trailingslashit( wp_upload_dir()['basedir'] ) );
+        $rel  = str_replace( $base, '', wp_normalize_path( $path ) );
+        $ids  = get_posts( [
+            'post_type'   => 'attachment',
+            'post_status' => 'any',
+            'numberposts' => 1,
+            'fields'      => 'ids',
+            'meta_key'    => '_wp_attached_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            'meta_value'  => $rel, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+        ] );
+
+        return $cache[ $path ] = ! empty( $ids );
+    }
+
+    private static function is_animated_gif( string $path ): bool {
+        if ( 'gif' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ) {
+            return false;
+        }
+
+        // Each frame starts with a graphic control extension; two or more means animation.
+        $data = (string) file_get_contents( $path );
+        return preg_match_all( '/\x21\xF9\x04.{4}\x00(\x2C|\x21)/s', $data ) > 1;
     }
 
     /**
